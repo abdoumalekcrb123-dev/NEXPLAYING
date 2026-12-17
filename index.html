@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>NEXPLAY | PS3 Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">N</span><span>NEX<span>PLAY</span><small>PLAYSTATION 3 HUB</small></span></a>
+  <nav><a href="#games">الألعاب</a><a href="#homebrews">Homebrews</a><a href="#libraries">المكتبات</a><a href="#servers">السيرفرات</a></nav>
+  <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙</button>
+</header>
+<section class="hero">
+  <div class="hero-copy"><p class="eyebrow">YOUR PLAYSTATION 3 DESTINATION</p><h1>كل عالم PS3،<br><span>في مكان واحد.</span></h1>
+  <p class="hero-desc">اكتشف الألعاب والتطبيقات والمكتبات والسيرفرات في منصة واحدة منظمة.</p>
+  <a class="primary-btn" href="#games">استكشف المحتوى <b>←</b></a></div>
+  <div class="hero-art"><div class="orb"></div><div class="ps-card"><div class="ps-logo">PS<span>3</span></div><div class="ps-caption">THE LEGACY<br>CONTINUES</div></div></div>
+</section>
+<main>
+  <section class="quick-grid">
+    <a class="quick-card" href="#games"><span>🎮</span><b>الألعاب</b><small>Games</small></a>
+    <a class="quick-card" href="#homebrews"><span>🧩</span><b>التطبيقات</b><small>Homebrews</small></a>
+    <a class="quick-card" href="#libraries"><span>📚</span><b>المكتبات</b><small>Libraries</small></a>
+    <a class="quick-card" href="#servers"><span>🌐</span><b>السيرفرات</b><small>Servers</small></a>
+  </section>
+  <div class="section-head"><div><p class="eyebrow">DISCOVER</p><h2>المحتوى</h2></div><input id="searchInput" class="search" placeholder="ابحث عن لعبة أو تطبيق..."></div>
+  <section id="games" class="content-section"><div class="section-title"><h3>🎮 الألعاب</h3><span>GAMES</span></div><div class="items-grid" id="gamesGrid"></div></section>
+  <section id="homebrews" class="content-section"><div class="section-title"><h3>🧩 Homebrews</h3><span>APPLICATIONS</span></div><div class="items-grid" id="homebrewsGrid"></div></section>
+  <section id="libraries" class="content-section"><div class="section-title"><h3>📚 المكتبات</h3><span>LIBRARIES</span></div><div class="items-grid" id="librariesGrid"></div></section>
+  <section id="servers" class="content-section"><div class="section-title"><h3>🌐 السيرفرات</h3><span>SERVERS</span></div><div class="items-grid" id="serversGrid"></div></section>
+</main>
+<footer><div class="brand"><span class="brand-mark">N</span><span>NEX<span>PLAY</span><small>PLAYSTATION 3 HUB</small></span></div><p>منصة مجتمعية لمحتوى PlayStation 3.</p><small>© 2026 NEXPLAY. جميع الحقوق محفوظة.</small></footer>
+<div class="modal-backdrop" id="settingsModal"><div class="modal"><button class="close" data-close>×</button><p class="eyebrow">ACCOUNT & SETTINGS</p><h2>الإعدادات</h2><p class="muted">تسجيل دخول المالك لإدارة محتوى NEXPLAY.</p><div id="authArea"><label>البريد الإلكتروني</label><input id="email" type="email" placeholder="البريد الإلكتروني"><label>كلمة المرور</label><input id="password" type="password" placeholder="كلمة المرور"><button class="primary-btn full" id="loginBtn">تسجيل دخول المالك</button><p id="authMessage" class="message"></p></div><div id="loggedArea" hidden><p id="signedEmail"></p><button class="secondary-btn full" id="logoutBtn">تسجيل الخروج</button><button class="primary-btn full" id="openAdminBtn">فتح لوحة التحكم</button></div></div></div>
+<div class="modal-backdrop" id="adminModal"><div class="modal admin-modal"><button class="close" data-close>×</button><p class="eyebrow">NEXPLAY CONTROL CENTER</p><h2>لوحة تحكم المالك</h2><p class="muted">أضف محتوى يظهر مباشرة للزوار بعد الحفظ.</p>
+<form id="itemForm"><label>القسم</label><select id="category"><option value="games">الألعاب</option><option value="homebrews">Homebrews</option><option value="libraries">المكتبات</option><option value="servers">السيرفرات</option></select>
+<label>اسم المحتوى</label><input id="itemName" required maxlength="90" placeholder="اسم اللعبة أو التطبيق">
+<label>الإصدار</label><input id="itemVersion" maxlength="40" placeholder="مثال: 1.00">
+<label>رابط صورة الغلاف</label><input id="itemImage" type="url" placeholder="https://...">
+<label>رابط التحميل أو الموقع</label><input id="itemLink" type="url" required placeholder="https://...">
+<label>وصف مختصر</label><textarea id="itemDescription" rows="3" placeholder="معلومات إضافية..."></textarea>
+<button class="primary-btn full" type="submit">إضافة المحتوى</button><p id="adminMessage" class="message"></p></form>
+<div class="admin-list-head"><h3>المحتوى المضاف</h3><button class="secondary-btn" id="refreshBtn">تحديث</button></div><div id="adminItems"></div>
+</div></div>
+<div id="toast" class="toast"></div>
+<script type="module" src="app.js"></script>
+</body></html>
