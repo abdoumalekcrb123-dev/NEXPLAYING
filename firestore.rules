@@ -4,7 +4,7 @@ service cloud.firestore {
     match /content/{itemId} {
       allow read: if true;
       allow create, update, delete: if request.auth != null
-        && request.auth.token.email == "abdarrhmanemalek@gmail.com";
+        && request.auth.token.email == "abdougamingps3@gmail.com";
     }
   }
 }

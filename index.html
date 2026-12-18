@@ -1,81 +1,88 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d18">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="NEXPLAY - مكتبة ألعاب وتطبيقات PS3">
   <title>NEXPLAY | عالم PS3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">N</span><span>NEX<span>PLAY</span></span></a>
-    <button id="settingsBtn" class="settings-btn" type="button">⚙ الإعدادات</button>
-  </header>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">N</span><span>NEX<span class="accent">PLAY</span><small>PLAYSTATION 3 HUB</small></span></a>
+  <button id="settingsBtn" class="admin-open" type="button">⚙ إدارة الموقع</button>
+</header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">PLAYSTATION 3 COMMUNITY</p>
-        <h1>كل عالم PS3<br><span>في مكان واحد</span></h1>
-        <p class="hero-desc">اكتشف الألعاب والتطبيقات والمكتبات والسيرفرات في مكتبة NEXPLAY.</p>
-      </div>
-      <div class="hero-art" aria-hidden="true"><div class="disc"></div><div class="orb"></div><b>PS3</b></div>
-    </section>
+<main class="container">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">WELCOME TO NEXPLAY</span>
+      <h1>عالم <span class="accent">PS3</span><br>بين يديك</h1>
+      <p>اكتشف الألعاب والتطبيقات والمكتبات والسيرفرات في مكان واحد.</p>
+      <a class="primary-btn" href="#library">استكشف المحتوى <span>←</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="ring"></div><div class="console">PS3</div><div class="glow"></div></div>
+    <div class="hero-foot"><span>GAMES</span><i></i><span>HOMEBREWS</span><i></i><span>LIBRARIES</span><i></i><span>SERVERS</span></div>
+  </section>
 
-    <nav class="tabs" aria-label="الأقسام">
-      <button class="tab active" data-category="all">الكل</button>
-      <button class="tab" data-category="Games">الألعاب</button>
-      <button class="tab" data-category="Homebrews">التطبيقات</button>
-      <button class="tab" data-category="Libraries">المكتبات</button>
-      <button class="tab" data-category="Servers">السيرفرات</button>
-    </nav>
-
-    <section class="section-head">
-      <div><p class="eyebrow">LIBRARY</p><h2 id="sectionTitle">أحدث الإضافات</h2></div>
+  <section id="library" class="library-section">
+    <div class="section-head">
+      <div><span class="eyebrow">EXPLORE LIBRARY</span><h2 id="sectionTitle">أحدث الإضافات</h2></div>
       <span id="itemCount" class="count">0 عنصر</span>
-    </section>
-    <div id="status" class="status">جارٍ الاتصال بالمكتبة...</div>
-    <section id="itemsGrid" class="items-grid"></section>
-    <footer>© <span id="year"></span> NEXPLAY · مجتمع PlayStation 3</footer>
-  </main>
+    </div>
+    <nav class="tabs" aria-label="تصنيفات المحتوى">
+      <button class="tab active" data-category="all" type="button">الكل</button>
+      <button class="tab" data-category="Games" type="button">🎮 الألعاب</button>
+      <button class="tab" data-category="Homebrews" type="button">🧩 التطبيقات</button>
+      <button class="tab" data-category="Libraries" type="button">📚 المكتبات</button>
+      <button class="tab" data-category="Servers" type="button">🌐 السيرفرات</button>
+    </nav>
+    <p id="status" class="status">جاري تحميل المحتوى...</p>
+    <div id="itemsGrid" class="items-grid"></div>
+  </section>
+  <footer><span class="footer-brand">NEXPLAY</span><span>منصة مستقلة لعشاق PlayStation 3</span><span>© <b id="year"></b></span></footer>
+</main>
 
-  <div id="settingsModal" class="modal hidden">
-    <div class="modal-card">
-      <button class="close" data-close="settingsModal" aria-label="إغلاق">×</button>
-      <p class="eyebrow">OWNER ACCESS</p><h2>إعدادات المالك</h2>
-      <p class="muted">سجّل الدخول بالبريد المصرّح به لإدارة محتوى الموقع.</p>
-      <div id="authArea">
-        <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني"></label>
-        <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور"></label>
-        <button id="loginBtn" class="primary">تسجيل الدخول</button>
-      </div>
-      <div id="ownerArea" class="hidden">
-        <p class="success">تم تسجيل الدخول كمالك الموقع.</p>
-        <button id="addBtn" class="primary">＋ إضافة محتوى</button>
-        <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
-      </div>
-      <p id="authMessage" class="message"></p>
+<div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <button class="close" data-close="settingsModal" type="button" aria-label="إغلاق">×</button>
+    <span class="eyebrow">OWNER AREA</span><h2 id="settingsTitle">إدارة الموقع</h2>
+    <div id="authArea">
+      <p class="muted">تسجيل دخول مالك الموقع لإضافة المحتوى وإدارته.</p>
+      <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com">
+      <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+      <button id="loginBtn" class="primary-btn full" type="button">تسجيل الدخول</button>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+    </div>
+    <div id="ownerArea" class="hidden">
+      <p class="success-text">تم تسجيل دخول المالك.</p>
+      <button id="addBtn" class="primary-btn full" type="button">＋ إضافة محتوى جديد</button>
+      <button id="logoutBtn" class="secondary-btn full" type="button">تسجيل الخروج</button>
     </div>
   </div>
+</div>
 
-  <div id="itemModal" class="modal hidden">
-    <div class="modal-card">
-      <button class="close" data-close="itemModal" aria-label="إغلاق">×</button>
-      <p class="eyebrow">NEW CONTENT</p><h2>إضافة محتوى</h2>
-      <form id="itemForm">
-        <label>القسم<select id="category" required><option value="Games">الألعاب</option><option value="Homebrews">التطبيقات</option><option value="Libraries">المكتبات</option><option value="Servers">السيرفرات</option></select></label>
-        <label>الاسم<input id="name" required maxlength="90" placeholder="اسم العنصر"></label>
-        <label>الإصدار<input id="version" maxlength="40" placeholder="مثال: 1.00"></label>
-        <label>رابط صورة الغلاف<input id="image" type="url" placeholder="https://..."></label>
-        <label>رابط التحميل أو الموقع<input id="link" type="url" required placeholder="https://..."></label>
-        <label>الوصف<textarea id="description" rows="3" maxlength="500" placeholder="وصف اختياري"></textarea></label>
-        <button class="primary" type="submit">حفظ المحتوى</button>
-      </form>
-      <p id="formMessage" class="message"></p>
-    </div>
+<div id="itemModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle">
+  <div class="modal-card">
+    <button class="close" data-close="itemModal" type="button" aria-label="إغلاق">×</button>
+    <span class="eyebrow">NEW CONTENT</span><h2 id="itemTitle">إضافة محتوى</h2>
+    <form id="itemForm">
+      <label for="category">القسم</label>
+      <select id="category" required><option value="Games">الألعاب</option><option value="Homebrews">التطبيقات</option><option value="Libraries">المكتبات</option><option value="Servers">السيرفرات</option></select>
+      <label for="name">الاسم</label><input id="name" required maxlength="80" placeholder="اسم المحتوى">
+      <label for="version">الإصدار</label><input id="version" maxlength="40" placeholder="مثال: 1.0">
+      <label for="image">رابط صورة الغلاف (HTTPS)</label><input id="image" type="url" placeholder="https://...">
+      <label for="link">رابط المحتوى</label><input id="link" type="url" required placeholder="https://...">
+      <label for="description">الوصف</label><textarea id="description" rows="3" maxlength="400" placeholder="وصف مختصر (اختياري)"></textarea>
+      <button class="primary-btn full" type="submit">حفظ المحتوى</button>
+      <p id="formMessage" class="message" aria-live="polite"></p>
+    </form>
   </div>
-
-  <script type="module" src="app.js"></script>
+</div>
+<script type="module" src="app.js"></script>
 </body>
 </html>

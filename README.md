@@ -1,24 +1,26 @@
-# NEXPLAY
+# NEXPLAY — PS3 Content Hub
 
-موقع مكتبة PS3 يعمل على استضافة ثابتة مثل GitHub Pages، ويستخدم Firebase Authentication وCloud Firestore فقط لحفظ المحتوى المشترك. لا يستخدم Firebase Storage؛ صور الأغلفة وروابط الملفات يجب أن تكون روابط HTTPS خارجية.
+## محتويات المشروع
+- `index.html` واجهة الموقع.
+- `style.css` التصميم.
+- `app.js` ربط Firebase Authentication وFirestore.
+- `firestore.rules` قواعد حماية مجموعة `content`.
 
-## ملفات الموقع
-- `index.html`: الواجهة.
-- `style.css`: التصميم.
-- `app.js`: ربط Firebase وعرض المحتوى ولوحة المالك.
-- `firestore.rules`: قواعد أمان Firestore.
+## النشر على GitHub Pages
+1. فك ضغط الملف.
+2. ارفع الملفات الخمسة إلى جذر مستودع `NEXPLAYING`.
+3. تأكد أن اسم الملف هو `app.js` بالضبط، وليس `NEXPLAY-app-new.js`.
+4. من إعدادات المستودع افتح Pages واختر النشر من الفرع الرئيسي ومجلد الجذر.
+5. انتظر اكتمال النشر ثم افتح رابط الموقع.
 
-## خطوات التشغيل
-1. ارفع محتويات هذا المجلد إلى جذر مستودع GitHub Pages (وليس ملف ZIP نفسه).
-2. في Firebase Console افتح Authentication > Sign-in method وتأكد من تفعيل Email/Password.
-3. في Authentication > Users تأكد من وجود مستخدم المالك بالبريد `abdarrhmanemalek@gmail.com`.
-4. افتح Firestore Database > Rules، استبدل القواعد بمحتوى `firestore.rules` ثم اضغط Publish.
-5. في Authentication > Settings > Authorized domains أضف نطاق GitHub Pages الخاص بك (اسم المضيف فقط، دون https أو مسار).
-6. افتح الموقع، ثم الإعدادات، وسجّل الدخول ببريد المالك وكلمة مروره.
+## إعداد Firebase
+- Authentication: فعّل Email/Password وأنشئ حساب المالك.
+- Firestore: أنشئ قاعدة البيانات.
+- انسخ محتوى `firestore.rules` إلى تبويب Rules ثم اضغط Publish.
+- النطاق `abdoumalekcrb123-dev.github.io` يجب أن يكون ضمن Authorized domains في Firebase Authentication.
 
 ## ملاحظات
-- لا تضع كلمة المرور داخل ملفات الموقع أو GitHub.
-- `apiKey` الموجود في إعدادات تطبيق Firebase للويب ليس مفتاح Admin سرياً؛ لا تشارك مفاتيح Service Account أو مفاتيح Admin.
-- صلاحية الكتابة محصورة في البريد المحدد داخل قواعد Firestore. صلاحية القراءة عامة حتى يتمكن الزوار من مشاهدة المحتوى.
-- لا يوجد رفع صور إلى Firebase Storage في هذه النسخة؛ أدخل رابط صورة HTTPS مباشر.
-- يجب استخدام رابط HTTPS للموقع عند تسجيل الدخول.
+- الزوار يمكنهم قراءة المحتوى دون تسجيل دخول.
+- حساب المالك المحدد داخل `app.js` والقواعد فقط هو المسموح له بالإضافة والحذف.
+- روابط الصور والمحتوى خارجية؛ المشروع لا يرفع ملفات إلى Firebase Storage.
+- لا تشارك كلمة مرور حساب المالك.
