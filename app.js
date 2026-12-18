@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCwPRwaXzKpZQUyvsGwXcu71UjbuVLDiTM",
@@ -16,6 +17,7 @@ const OWNER_EMAIL = "abdougamingps3@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
@@ -30,7 +32,21 @@ function showModal(id){ $(id).classList.remove("hidden"); }
 function hideModal(id){ $(id).classList.add("hidden"); }
 $("settingsBtn").addEventListener("click",()=>showModal("settingsModal"));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>hideModal(b.dataset.close)));
-$("addBtn").addEventListener("click",()=>{hideModal("settingsModal");$("itemForm").reset();$("formMessage").textContent="";showModal("itemModal");});
+$("addBtn").addEventListener("click",()=>{hideModal("settingsModal");$("itemForm").reset();$("formMessage").textContent="";clearCoverPreview();showModal("itemModal");});
+
+function clearCoverPreview(){
+  const preview=$("coverPreview"), img=$("coverPreviewImg");
+  if(img.dataset.objectUrl) URL.revokeObjectURL(img.dataset.objectUrl);
+  img.removeAttribute("src");delete img.dataset.objectUrl;
+  preview.classList.add("hidden");
+}
+$("coverFile").addEventListener("change",()=>{
+  const file=$("coverFile").files[0];clearCoverPreview();
+  if(!file)return;
+  if(!file.type.startsWith("image/")){ $("formMessage").textContent="اختار ملف صورة فقط.";$("coverFile").value="";return; }
+  if(file.size>5*1024*1024){ $("formMessage").textContent="حجم الصورة كبير. الحد الأقصى 5 MB.";$("coverFile").value="";return; }
+  const url=URL.createObjectURL(file);$("coverPreviewImg").src=url;$("coverPreviewImg").dataset.objectUrl=url;$("coverPreview").classList.remove("hidden");
+});
 
 function render(){
   const filtered = activeCategory==="all" ? allItems : allItems.filter(x=>x.category===activeCategory);
@@ -53,7 +69,7 @@ function render(){
     const actions=document.createElement("div");actions.className="actions";
     const link=document.createElement("a");link.className="download";link.href=item.link;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح الرابط";
     actions.append(link);
-    if(currentUser?.email===OWNER_EMAIL){const del=document.createElement("button");del.className="delete";del.textContent="حذف";del.addEventListener("click",async()=>{if(confirm(`حذف ${item.name}؟`)){try{await deleteDoc(doc(db,"content",item.id));}catch(e){alert("تعذر الحذف: "+e.message);}}});actions.append(del);}
+    if(currentUser?.email===OWNER_EMAIL){const del=document.createElement("button");del.className="delete";del.textContent="حذف";del.addEventListener("click",async()=>{if(confirm(`حذف ${item.name}؟`)){try{await deleteDoc(doc(db,"content",item.id));if(item.imagePath){try{await deleteObject(storageRef(storage,item.imagePath));}catch(storageError){console.warn("تعذر حذف ملف الغلاف:",storageError);}}}catch(e){alert("تعذر الحذف: "+e.message);}}});actions.append(del);}
     body.append(title,meta,desc,actions);card.append(cover,body);grid.append(card);
   });
 }
@@ -80,17 +96,37 @@ onAuthStateChanged(auth,async user=>{
 $("itemForm").addEventListener("submit",async e=>{
   e.preventDefault();$("formMessage").textContent="";
   if(currentUser?.email?.toLowerCase()!==OWNER_EMAIL){$("formMessage").textContent="سجّل دخول المالك أولاً.";return;}
-  const payload={
-    category:$("category").value,
-    name:$("name").value.trim(),
-    version:$("version").value.trim(),
-    image:$("image").value.trim(),
-    link:$("link").value.trim(),
-    description:$("description").value.trim(),
-    createdAt:serverTimestamp()
-  };
-  try{await addDoc(collection(db,"content"),payload);hideModal("itemModal");}
-  catch(err){$("formMessage").textContent="تعذر الحفظ. تأكد من نشر قواعد Firestore: "+err.message;}
+  const file=$("coverFile").files[0];
+  if(file && (!file.type.startsWith("image/") || file.size>5*1024*1024)){
+    $("formMessage").textContent="اختار صورة صالحة لا يتجاوز حجمها 5 MB.";return;
+  }
+  const submitButton=$("itemForm").querySelector('button[type="submit"]');
+  submitButton.disabled=true;submitButton.textContent="جاري الحفظ...";
+  let image="", imagePath="";
+  try{
+    if(file){
+      const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      imagePath=`covers/${Date.now()}_${cleanName}`;
+      const target=storageRef(storage,imagePath);
+      await uploadBytes(target,file,{contentType:file.type});
+      image=await getDownloadURL(target);
+    }
+    const payload={
+      category:$("category").value,
+      name:$("name").value.trim(),
+      version:$("version").value.trim(),
+      image,imagePath,
+      link:$("link").value.trim(),
+      description:$("description").value.trim(),
+      createdAt:serverTimestamp()
+    };
+    await addDoc(collection(db,"content"),payload);
+    $("itemForm").reset();clearCoverPreview();hideModal("itemModal");
+  }
+  catch(err){
+    if(imagePath){try{await deleteObject(storageRef(storage,imagePath));}catch(_){}}
+    $("formMessage").textContent="تعذر الحفظ أو رفع الغلاف. تأكد من تفعيل Firebase Storage ونشر قواعده: "+err.message;
+  }finally{submitButton.disabled=false;submitButton.textContent="حفظ المحتوى";}
 });
 
 const contentQuery=query(collection(db,"content"),orderBy("createdAt","desc"));
