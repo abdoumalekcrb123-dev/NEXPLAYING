@@ -1,83 +1,102 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-/* 1) أنشئ مشروع Firebase ثم ضع إعدادات Web App هنا.
-   2) فعّل Authentication > Email/Password و Firestore Database.
-   3) أنشئ مستخدم المالك بالبريد المحدد في Firebase Authentication. */
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyCwPRwaXzKpZQUyvsGwXcu71UjbuVLDiTM",
+  authDomain: "nexplaying-b3ef5.firebaseapp.com",
+  projectId: "nexplaying-b3ef5",
+  storageBucket: "nexplaying-b3ef5.firebasestorage.app",
+  messagingSenderId: "1089423551591",
+  appId: "1:1089423551591:web:2410d42b5e25c5a61f38c2",
+  measurementId: "G-7WK9H7FZ35"
 };
+
 const OWNER_EMAIL = "abdarrhmanemalek@gmail.com";
-const configured = !firebaseConfig.apiKey.startsWith("PASTE_");
-let auth, db, currentUser = null, items = [];
-const $ = id => document.getElementById(id);
-const categoryGrid = {games:"gamesGrid",homebrews:"homebrewsGrid",libraries:"librariesGrid",servers:"serversGrid"};
-const categoryNames = {games:"الألعاب",homebrews:"Homebrews",libraries:"المكتبات",servers:"السيرفرات"};
-if (configured) {
-  const app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app);
-  onAuthStateChanged(auth, user => {
-    currentUser = user && user.email?.toLowerCase() === OWNER_EMAIL ? user : null;
-    if (user && !currentUser) signOut(auth);
-    updateAuthUI(); loadItems();
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let activeCategory = "all";
+let allItems = [];
+
+$("year").textContent = new Date().getFullYear();
+const categoryNames = {Games:"الألعاب",Homebrews:"التطبيقات",Libraries:"المكتبات",Servers:"السيرفرات"};
+const safeText = (value) => String(value ?? "");
+
+function showModal(id){ $(id).classList.remove("hidden"); }
+function hideModal(id){ $(id).classList.add("hidden"); }
+$("settingsBtn").addEventListener("click",()=>showModal("settingsModal"));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>hideModal(b.dataset.close)));
+$("addBtn").addEventListener("click",()=>{hideModal("settingsModal");$("itemForm").reset();$("formMessage").textContent="";showModal("itemModal");});
+
+function render(){
+  const filtered = activeCategory==="all" ? allItems : allItems.filter(x=>x.category===activeCategory);
+  $("itemCount").textContent = `${filtered.length} عنصر`;
+  $("sectionTitle").textContent = activeCategory==="all" ? "أحدث الإضافات" : categoryNames[activeCategory];
+  const grid=$("itemsGrid"); grid.replaceChildren();
+  if(!filtered.length){$("status").textContent="لا يوجد محتوى في هذا القسم حالياً."; $("status").classList.remove("hidden"); return;}
+  $("status").classList.add("hidden");
+  filtered.forEach(item=>{
+    const card=document.createElement("article");card.className="item-card";
+    const cover=document.createElement("div");cover.className="cover";
+    if(item.image){
+      const img=document.createElement("img");img.src=item.image;img.alt=`غلاف ${safeText(item.name)}`;img.loading="lazy";
+      img.onerror=()=>{cover.replaceChildren();const f=document.createElement("span");f.className="cover-fallback";f.textContent="N";cover.append(f);};cover.append(img);
+    }else{const f=document.createElement("span");f.className="cover-fallback";f.textContent="N";cover.append(f);}
+    const body=document.createElement("div");body.className="item-body";
+    const title=document.createElement("h3");title.textContent=safeText(item.name);
+    const meta=document.createElement("div");meta.className="meta";meta.textContent=`${categoryNames[item.category]||"محتوى"}${item.version?" · الإصدار "+item.version:""}`;
+    const desc=document.createElement("p");desc.className="description";desc.textContent=safeText(item.description);
+    const actions=document.createElement("div");actions.className="actions";
+    const link=document.createElement("a");link.className="download";link.href=item.link;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح الرابط";
+    actions.append(link);
+    if(currentUser?.email===OWNER_EMAIL){const del=document.createElement("button");del.className="delete";del.textContent="حذف";del.addEventListener("click",async()=>{if(confirm(`حذف ${item.name}؟`)){try{await deleteDoc(doc(db,"content",item.id));}catch(e){alert("تعذر الحذف: "+e.message);}}});actions.append(del);}
+    body.append(title,meta,desc,actions);card.append(cover,body);grid.append(card);
   });
-} else {
-  showAllEmpty();
-  $("authMessage").textContent = "يلزم ربط Firebase أولاً حسب ملف README.";
 }
-function showAllEmpty(){Object.values(categoryGrid).forEach(id=>$(id).innerHTML='<div class="empty">المحتوى سيظهر هنا بعد إضافته من لوحة المالك.</div>');}
-function updateAuthUI(){
-  $("authArea").hidden=!!currentUser; $("loggedArea").hidden=!currentUser;
-  $("signedEmail").textContent=currentUser?.email||"";
-}
-function notify(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600);}
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function loadItems(){
- if(!db){showAllEmpty();return;}
- try{const snap=await getDocs(query(collection(db,"content"),orderBy("createdAt","desc")));items=snap.docs.map(d=>({id:d.id,...d.data()}));renderItems();}
- catch(e){console.error(e);showAllEmpty();}
-}
-function renderItems(){
- Object.entries(categoryGrid).forEach(([cat,id])=>{
-  const list=items.filter(x=>x.category===cat);
-  $(id).innerHTML=list.length?list.map(x=>`<article class="item-card" data-name="${esc((x.name||'').toLowerCase())}">
-    <div class="cover">${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy" onerror="this.remove()">`:"🎮"}</div>
-    <div class="item-info"><h4>${esc(x.name)}</h4><p>${esc(x.version||"")}${x.description?" · "+esc(x.description):""}</p><a class="download" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">عرض / تحميل ↗</a></div></article>`).join(""):`<div class="empty">لا يوجد محتوى في هذا القسم حالياً.</div>`;
- });
- if(currentUser)renderAdminItems();
-}
-function renderAdminItems(){
- $("adminItems").innerHTML=items.length?items.map(x=>`<div class="admin-row"><span>${esc(x.name)} <small>— ${esc(categoryNames[x.category]||x.category)}</small></span><button class="delete-btn" data-delete="${x.id}">حذف</button></div>`).join(""):'<p class="muted">لم تتم إضافة محتويات بعد.</p>';
- $("adminItems").querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",async()=>{
-  if(!currentUser||!confirm("هل تريد حذف هذا المحتوى؟"))return;
-  try{await deleteDoc(doc(db,"content",btn.dataset.delete));notify("تم الحذف");loadItems();}catch(e){notify("تعذر الحذف. تحقق من قواعد Firebase.");}
- }));
-}
-$("settingsBtn").onclick=()=>$("settingsModal").classList.add("show");
-document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal-backdrop").classList.remove("show"));
-document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show");}));
-$("loginBtn").onclick=async()=>{
- if(!configured){$("authMessage").textContent="أكمل إعداد Firebase أولاً.";return;}
- const email=$("email").value.trim().toLowerCase(),password=$("password").value;
- if(email!==OWNER_EMAIL){$("authMessage").textContent="هذا الحساب غير مخوّل كمالك.";return;}
- try{await signInWithEmailAndPassword(auth,email,password);$("authMessage").textContent="تم تسجيل الدخول.";}
- catch(e){$("authMessage").textContent="فشل تسجيل الدخول. تحقق من البريد وكلمة المرور وإعداد Firebase.";}
-};
-$("logoutBtn").onclick=()=>signOut(auth);
-$("openAdminBtn").onclick=()=>{$("settingsModal").classList.remove("show");$("adminModal").classList.add("show");renderAdminItems();};
-$("refreshBtn").onclick=loadItems;
-$("itemForm").onsubmit=async e=>{
- e.preventDefault();if(!currentUser||!db)return;
- const data={category:$("category").value,name:$("itemName").value.trim(),version:$("itemVersion").value.trim(),image:$("itemImage").value.trim(),link:$("itemLink").value.trim(),description:$("itemDescription").value.trim(),createdAt:serverTimestamp(),createdBy:currentUser.email};
- try{await addDoc(collection(db,"content"),data);e.target.reset();$("adminMessage").textContent="تمت الإضافة بنجاح.";loadItems();}
- catch(err){$("adminMessage").textContent="تعذرت الإضافة. تحقق من قواعد Firestore.";console.error(err);}
-};
-$("searchInput").addEventListener("input",e=>{
- const q=e.target.value.trim().toLowerCase();
- document.querySelectorAll(".item-card").forEach(card=>card.style.display=card.dataset.name.includes(q)?"":"none");
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");
+  activeCategory=tab.dataset.category;render();
+}));
+
+$("loginBtn").addEventListener("click",async()=>{
+  $("authMessage").textContent="";
+  const email=$("email").value.trim(), password=$("password").value;
+  if(email.toLowerCase()!==OWNER_EMAIL){$("authMessage").textContent="هذا البريد غير مصرح له بإدارة الموقع.";return;}
+  try{await signInWithEmailAndPassword(auth,email,password);}
+  catch(e){$("authMessage").textContent="تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور، ثم حاول مجدداً.";}
+});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+onAuthStateChanged(auth,async user=>{
+  if(user && user.email?.toLowerCase()!==OWNER_EMAIL){await signOut(auth);return;}
+  currentUser=user;
+  $("authArea").classList.toggle("hidden",!!user);
+  $("ownerArea").classList.toggle("hidden",!user);
+  render();
+});
+$("itemForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("formMessage").textContent="";
+  if(currentUser?.email?.toLowerCase()!==OWNER_EMAIL){$("formMessage").textContent="سجّل دخول المالك أولاً.";return;}
+  const payload={
+    category:$("category").value,
+    name:$("name").value.trim(),
+    version:$("version").value.trim(),
+    image:$("image").value.trim(),
+    link:$("link").value.trim(),
+    description:$("description").value.trim(),
+    createdAt:serverTimestamp()
+  };
+  try{await addDoc(collection(db,"content"),payload);hideModal("itemModal");}
+  catch(err){$("formMessage").textContent="تعذر الحفظ. تأكد من نشر قواعد Firestore: "+err.message;}
+});
+
+const contentQuery=query(collection(db,"content"),orderBy("createdAt","desc"));
+onSnapshot(contentQuery,snapshot=>{
+  allItems=snapshot.docs.map(d=>({id:d.id,...d.data()}));render();
+},error=>{
+  $("status").textContent="تعذر تحميل المحتوى. تأكد من إنشاء قاعدة Firestore ونشر قواعد الأمان.";
+  console.error(error);
 });

@@ -1,42 +1,24 @@
-# NEXPLAY — PS3 Hub
+# NEXPLAY
 
-واجهة عربية متجاوبة لأقسام Games وHomebrews وLibraries وServers، مع دخول مالك ولوحة إدارة لإضافة العناصر وحذفها.
+موقع مكتبة PS3 يعمل على استضافة ثابتة مثل GitHub Pages، ويستخدم Firebase Authentication وCloud Firestore فقط لحفظ المحتوى المشترك. لا يستخدم Firebase Storage؛ صور الأغلفة وروابط الملفات يجب أن تكون روابط HTTPS خارجية.
 
-## مهم قبل النشر
-هذا المشروع يحتاج إعداد Firebase مرة واحدة حتى يعمل تسجيل الدخول وحفظ المحتوى بشكل دائم. لا توجد كلمة مرور افتراضية، ولا تضع كلمة مرورك داخل الملفات.
+## ملفات الموقع
+- `index.html`: الواجهة.
+- `style.css`: التصميم.
+- `app.js`: ربط Firebase وعرض المحتوى ولوحة المالك.
+- `firestore.rules`: قواعد أمان Firestore.
 
-## 1. إنشاء Firebase
-1. افتح https://console.firebase.google.com/ وأنشئ مشروعاً باسم NEXPLAY.
-2. أضف تطبيق Web (أيقونة `</>`)، وانسخ إعدادات `firebaseConfig`.
-3. افتح `app.js` واستبدل القيم `PASTE_...` بالقيم التي أعطاك Firebase.
-4. من Authentication > Sign-in method فعّل Email/Password.
-5. من Authentication > Users أضف المستخدم:
-   `abdarrhmanemalek@gmail.com`
-   اختر كلمة مرور قوية بنفسك واحتفظ بها سراً.
-6. من Firestore Database أنشئ قاعدة بيانات.
-7. افتح Firestore > Rules والصق محتوى ملف `firestore.rules` ثم اضغط Publish.
+## خطوات التشغيل
+1. ارفع محتويات هذا المجلد إلى جذر مستودع GitHub Pages (وليس ملف ZIP نفسه).
+2. في Firebase Console افتح Authentication > Sign-in method وتأكد من تفعيل Email/Password.
+3. في Authentication > Users تأكد من وجود مستخدم المالك بالبريد `abdarrhmanemalek@gmail.com`.
+4. افتح Firestore Database > Rules، استبدل القواعد بمحتوى `firestore.rules` ثم اضغط Publish.
+5. في Authentication > Settings > Authorized domains أضف نطاق GitHub Pages الخاص بك (اسم المضيف فقط، دون https أو مسار).
+6. افتح الموقع، ثم الإعدادات، وسجّل الدخول ببريد المالك وكلمة مروره.
 
-## 2. النشر
-ارفع كل ملفات المجلد إلى مستودع GitHub، ثم فعّل GitHub Pages من Settings > Pages > Deploy from a branch > main > /(root).
-يمكنك أيضاً نشره على Firebase Hosting أو استضافة Static HTTPS.
-
-## 3. الاستخدام
-- الزوار يفتحون الموقع ويشاهدون المحتوى دون حساب.
-- المالك يفتح ⚙ الإعدادات ويسجل الدخول بالبريد المحدد.
-- بعد الدخول تظهر لوحة التحكم.
-- أضف القسم والاسم والإصدار ورابط صورة الغلاف ورابط المحتوى والوصف.
-- المحتوى المنشور يظهر في قسمه للزوار.
-- زر التحميل يفتح الرابط الذي أضفته. أضف فقط ملفات تملك حق توزيعها أو محتوى Homebrew المسموح بتوزيعه.
-
-## ملاحظات أمنية
-- صلاحية المالك محمية أيضاً بقواعد Firestore، وليس فقط بإخفاء زر الإدارة.
-- إعداد Firebase العام (apiKey) ليس كلمة مرور. الأمان الفعلي يأتي من Authentication وقواعد Firestore.
-- روابط الصور يجب أن تكون روابط HTTPS مباشرة ويمكن عرضها في المتصفح.
-- الإصدار الحالي يحفظ روابط خارجية للتحميل ولا يرفع ملفات كبيرة إلى Firebase Storage.
-- استخدم HTTPS عند النشر. قد لا تعمل بعض خصائص المتصفح على عنوان محلي `file://`.
-
-## الملفات
-- `index.html` الواجهة
-- `style.css` التصميم
-- `app.js` منطق التطبيق وربط Firebase
-- `firestore.rules` قواعد حماية قاعدة البيانات
+## ملاحظات
+- لا تضع كلمة المرور داخل ملفات الموقع أو GitHub.
+- `apiKey` الموجود في إعدادات تطبيق Firebase للويب ليس مفتاح Admin سرياً؛ لا تشارك مفاتيح Service Account أو مفاتيح Admin.
+- صلاحية الكتابة محصورة في البريد المحدد داخل قواعد Firestore. صلاحية القراءة عامة حتى يتمكن الزوار من مشاهدة المحتوى.
+- لا يوجد رفع صور إلى Firebase Storage في هذه النسخة؛ أدخل رابط صورة HTTPS مباشر.
+- يجب استخدام رابط HTTPS للموقع عند تسجيل الدخول.
