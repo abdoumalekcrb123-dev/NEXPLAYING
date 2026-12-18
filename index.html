@@ -75,10 +75,10 @@
       <select id="category" required><option value="Games">الألعاب</option><option value="Homebrews">التطبيقات</option><option value="Libraries">المكتبات</option><option value="Servers">السيرفرات</option></select>
       <label for="name">الاسم</label><input id="name" required maxlength="80" placeholder="اسم المحتوى">
       <label for="version">الإصدار</label><input id="version" maxlength="40" placeholder="مثال: 1.0">
-      <label for="coverFile">غلاف المحتوى من Galerie الهاتف</label>
+      <label for="coverFile">صورة الغلاف من Galerie الهاتف</label>
       <input id="coverFile" type="file" accept="image/*">
-      <div id="coverPreview" class="cover-preview hidden"><img id="coverPreviewImg" alt="معاينة الغلاف"><span>معاينة الغلاف</span></div>
-      <small class="upload-note">صورة JPG أو PNG أو WEBP، بحد أقصى 5 MB.</small>
+      <p class="muted cover-help">اختر صورة JPG أو PNG أو WEBP. الحد الأقصى 10 MB.</p>
+      <img id="coverPreview" class="cover-preview hidden" alt="معاينة الغلاف المختار">
       <label for="link">رابط المحتوى</label><input id="link" type="url" required placeholder="https://...">
       <label for="description">الوصف</label><textarea id="description" rows="3" maxlength="400" placeholder="وصف مختصر (اختياري)"></textarea>
       <button class="primary-btn full" type="submit">حفظ المحتوى</button>
